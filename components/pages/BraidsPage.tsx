@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Cta, Photo } from "@/components/SiteChrome";
 import { formatPrice } from "@/lib/content";
-import { getSiteData } from "@/lib/site";
+import { durationText, getSiteData } from "@/lib/site";
 import { lines, pairs, tx } from "@/lib/texts";
 import { href, type Locale } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
@@ -32,14 +32,6 @@ const T = {
   cta: { nl: "Zin in nieuwe vlechten?", en: "Ready for new braids?" },
   ctaText: { nl: "Plan je afspraak of stuur ons een berichtje voor advies.", en: "Book an appointment or send us a message for advice." },
 };
-
-/** "90" → "1,5 uur" / "1.5 hours"; "45" → "45 min" */
-function duration(minutes: number, l: Locale): string {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.round((minutes / 60) * 10) / 10;
-  const n = l === "nl" ? String(hours).replace(".", ",") : String(hours);
-  return l === "nl" ? `${n} uur` : `${n} ${hours === 1 ? "hour" : "hours"}`;
-}
 
 export default async function BraidsPage({ locale }: { locale: Locale }) {
   const l = locale;
@@ -80,7 +72,7 @@ export default async function BraidsPage({ locale }: { locale: Locale }) {
                   <span style={{ fontWeight: 700, color: "var(--copper)", whiteSpace: "nowrap" }}>{ui.from[l]} {formatPrice(l, s.price)}</span>
                 </div>
                 <p className="muted">{s.description![l]}</p>
-                <p className="small">{T.time[l]}: {s.minutes ? duration(s.minutes, l) : T.timeUnknown[l]}</p>
+                <p className="small">{T.time[l]}: {s.minutes ? durationText(s.minutes)[l] : T.timeUnknown[l]}</p>
               </div>
             ))}
           </div>

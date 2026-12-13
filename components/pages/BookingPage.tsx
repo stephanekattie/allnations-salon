@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { bookingServices, formatPrice, type Day } from "@/lib/content";
+import { formatPrice, type Day } from "@/lib/content";
+import type { BookingService } from "@/lib/site";
 import { href, type Locale } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
 
@@ -80,7 +81,17 @@ function slotsFor(hours: Day[], d: Date): { time: string; taken: boolean }[] {
 /** Contact details shown on the booking page (from the database, passed in by the server). */
 export type BookingSalon = { phone: string; phoneHref: string; street: string; city: string };
 
-export default function BookingPage({ locale, hours, salon }: { locale: Locale; hours: Day[]; salon: BookingSalon }) {
+export default function BookingPage({
+  locale,
+  hours,
+  salon,
+  services: bookingServices,
+}: {
+  locale: Locale;
+  hours: Day[];
+  salon: BookingSalon;
+  services: BookingService[];
+}) {
   const l = locale;
   const [group, setGroup] = useState<Group>("women");
   const [service, setService] = useState(0);

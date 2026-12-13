@@ -30,7 +30,10 @@ export type SiteSalon = {
   mapsHref: string;
 };
 
-export type SitePriceRow = { name: L; price: number; isFrom?: boolean; minutes?: number; service?: string; description?: L };
+export type SitePriceRow = { name: L; price: number; isFrom?: boolean; minutes?: number; bookable?: boolean; service?: string; description?: L };
+
+/** A service customers can pick on the booking page. */
+export type BookingService = { group: "women" | "men" | "girls" | "boys"; name: L; price: number; minutes: number | null; duration: L };
 export type SitePriceGroup = { id: string; title: L; rows: SitePriceRow[]; link?: string };
 export type SiteService = { id: string; name: L; text: L; from: number | null; photo?: SitePhoto };
 
@@ -43,7 +46,16 @@ export type SiteData = {
   otherPrices: SitePriceGroup[]; // men, girls, boys (id = audience)
   texts: Texts;
   photos: Record<string, SitePhoto[]>;
+  bookingServices: BookingService[];
 };
+
+/** 300 → "5 uur" / "5 hours", 45 → "45 min", none → draft placeholder */
+export function durationText(minutes: number | null | undefined): L {
+  if (!minutes) return { nl: "[X min]", en: "[X min]" };
+  if (minutes < 60) return { nl: `${minutes} min`, en: `${minutes} min` };
+  const h = Math.round((minutes / 60) * 10) / 10;
+  return { nl: `${String(h).replace(".", ",")} uur`, en: `${h} ${h === 1 ? "hour" : "hours"}` };
+}
 
 /** "06 87 43 11 18" → "31687431118" */
 function intlDigits(phone: string): string {
@@ -96,6 +108,7 @@ function demoData(): SiteData {
     })),
     texts: {},
     photos: {},
+    bookingServices: demo.bookingServices.map((s) => ({ ...s, minutes: null })),
   };
 }
 
@@ -120,7 +133,7 @@ async function load(): Promise<SiteData> {
     supabase.from("services").select("id, key, name_nl, name_en, text_nl, text_en, photo_id, sort_order").eq("salon_id", salon.id).eq("is_published", true).order("sort_order"),
     supabase
       .from("price_groups")
-      .select("id, audience, name_nl, name_en, service_id, sort_order, price_items(name_nl, name_en, description_nl, description_en, price_cents, is_from_price, duration_minutes, service_id, is_active, sort_order)")
+      .select("id, audience, name_nl, name_en, service_id, sort_order, price_items(name_nl, name_en, description_nl, description_en, price_cents, is_from_price, duration_minutes, is_bookable, service_id, is_active, sort_order)")
       .eq("salon_id", salon.id)
       .order("sort_order")
       .order("sort_order", { referencedTable: "price_items" }),
@@ -162,6 +175,7 @@ async function load(): Promise<SiteData> {
           price,
           isFrom: i.is_from_price,
           minutes: i.duration_minutes ?? undefined,
+          bookable: i.is_bookable,
           service,
           description: hasDescription ? { nl: i.description_nl, en: i.description_en } : undefined,
         };
@@ -171,6 +185,18 @@ async function load(): Promise<SiteData> {
   const groups = groupsRes.data!;
   const womenPrices = groups.filter((g) => g.audience === "women").map(toGroup);
   const otherPrices = ["men", "girls", "boys"].flatMap((a) => groups.filter((g) => g.audience === a).map(toGroup));
+
+  const bookingServices: BookingService[] = groups.flatMap((g) =>
+    toGroup(g)
+      .rows.filter((r) => r.bookable)
+      .map((r) => ({
+        group: g.audience as BookingService["group"],
+        name: r.name,
+        price: r.price,
+        minutes: r.minutes ?? null,
+        duration: durationText(r.minutes),
+      })),
+  );
 
   const byDay = new Map(hoursRes.data!.map((h) => [h.weekday, h]));
   const hours: demo.Day[] = demo.hours.map((d, i) => {
@@ -211,6 +237,7 @@ async function load(): Promise<SiteData> {
     otherPrices,
     texts,
     photos,
+    bookingServices,
   };
 }
 

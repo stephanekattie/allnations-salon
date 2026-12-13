@@ -91,8 +91,8 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     case "product": body = <ProductPage locale={locale} slug={productSlug!} />; break;
     case "contact": body = <ContactPage locale={locale} />; break;
     case "booking": {
-      const { hours, salon } = await getSiteData();
-      body = <BookingPage locale={locale} hours={hours} salon={salon} />;
+      const { hours, salon, bookingServices } = await getSiteData();
+      body = <BookingPage locale={locale} hours={hours} salon={salon} services={bookingServices} />;
       break;
     }
     case "privacy": body = <PrivacyPage locale={locale} />; break;
