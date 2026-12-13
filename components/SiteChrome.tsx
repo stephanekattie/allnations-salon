@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { salon } from "@/lib/content";
+import { getSiteData, type SitePhoto } from "@/lib/site";
 import { href, type Locale, type PageKey } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
 import TodayHours from "./TodayHours";
@@ -12,7 +12,8 @@ const NAV: { key: PageKey; label: keyof typeof ui.nav; match: PageKey[] }[] = [
   { key: "contact", label: "contact", match: ["contact"] },
 ];
 
-export function Header({ locale, page, altHref }: { locale: Locale; page: PageKey; altHref: string }) {
+export async function Header({ locale, page, altHref }: { locale: Locale; page: PageKey; altHref: string }) {
+  const { salon, hours } = await getSiteData();
   const other = locale === "nl" ? "en" : "nl";
   const links = NAV.map((n) => (
     <Link key={n.key} href={href(locale, n.key)} aria-current={n.match.includes(page) ? "page" : undefined}>
@@ -29,7 +30,7 @@ export function Header({ locale, page, altHref }: { locale: Locale; page: PageKe
               {salon.street}, {salon.city}
             </span>
             <a href={salon.phoneHref}>{salon.phone}</a>
-            <TodayHours locale={locale} />
+            <TodayHours locale={locale} hours={hours} />
           </div>
           <div className="lang" aria-label="Language">
             {locale === "nl" ? <span>NL</span> : <Link href={altHref} hrefLang="nl">NL</Link>}
@@ -73,13 +74,14 @@ export function Header({ locale, page, altHref }: { locale: Locale; page: PageKe
   );
 }
 
-export function Footer({ locale, altHref }: { locale: Locale; altHref: string }) {
+export async function Footer({ locale, altHref }: { locale: Locale; altHref: string }) {
+  const { salon } = await getSiteData();
   return (
     <footer className="footer">
       <div className="container">
         <div className="row gap-12 center">
           <img src="/logo.png" alt="" width={52} height={52} />
-          <strong>© {new Date().getFullYear()} All Nations Kapsalon · We care 4 you</strong>
+          <strong>© {new Date().getFullYear()} {salon.name} · {salon.tagline}</strong>
         </div>
         <div className="row gap-24">
           <a href={salon.instagram}>Instagram</a>
@@ -104,7 +106,8 @@ export function Hero({ eyebrow, title, text, children }: { eyebrow: string; titl
   );
 }
 
-export function Cta({ locale, title, text }: { locale: Locale; title: string; text: string }) {
+export async function Cta({ locale, title, text }: { locale: Locale; title: string; text: string }) {
+  const { salon } = await getSiteData();
   return (
     <section className="band-dark">
       <div className="container section-sm row between center gap-24">
@@ -125,7 +128,31 @@ export function Cta({ locale, title, text }: { locale: Locale; title: string; te
   );
 }
 
-export function Photo({ label, ratio = "4 / 3", radius, style }: { label: string; ratio?: string; radius?: string; style?: React.CSSProperties }) {
+/** A photo from the admin, or a labelled placeholder when there isn't one yet. */
+export function Photo({
+  label,
+  ratio = "4 / 3",
+  radius,
+  style,
+  photo,
+  locale,
+}: {
+  label: string;
+  ratio?: string;
+  radius?: string;
+  style?: React.CSSProperties;
+  photo?: SitePhoto;
+  locale?: Locale;
+}) {
+  if (photo) {
+    const alt = (locale && photo.alt[locale]) || label;
+    return (
+      <div className="photo" style={{ aspectRatio: ratio, borderRadius: radius, padding: 0, ...style }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo.url} alt={alt} loading="lazy" />
+      </div>
+    );
+  }
   return (
     <div className="photo" style={{ aspectRatio: ratio, borderRadius: radius, ...style }} role="img" aria-label={label}>
       {label}

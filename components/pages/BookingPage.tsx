@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { bookingServices, formatPrice, hours, salon } from "@/lib/content";
+import { bookingServices, formatPrice, type Day } from "@/lib/content";
 import { href, type Locale } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
 
@@ -63,7 +63,7 @@ function dayIndex(d: Date) {
   return (d.getDay() + 6) % 7;
 }
 
-function slotsFor(d: Date): { time: string; taken: boolean }[] {
+function slotsFor(hours: Day[], d: Date): { time: string; taken: boolean }[] {
   const h = hours[dayIndex(d)];
   if (!h.hours) return [];
   const [open, close] = h.hours.en.split(" – ").map((s) => parseInt(s, 10));
@@ -77,7 +77,10 @@ function slotsFor(d: Date): { time: string; taken: boolean }[] {
   return out;
 }
 
-export default function BookingPage({ locale }: { locale: Locale }) {
+/** Contact details shown on the booking page (from the database, passed in by the server). */
+export type BookingSalon = { phone: string; phoneHref: string; street: string; city: string };
+
+export default function BookingPage({ locale, hours, salon }: { locale: Locale; hours: Day[]; salon: BookingSalon }) {
   const l = locale;
   const [group, setGroup] = useState<Group>("women");
   const [service, setService] = useState(0);
@@ -104,7 +107,7 @@ export default function BookingPage({ locale }: { locale: Locale }) {
 
   const list = bookingServices.map((s, i) => ({ ...s, i })).filter((s) => s.group === group);
   const chosen = bookingServices[service];
-  const slots = day ? slotsFor(day) : [];
+  const slots = day ? slotsFor(hours, day) : [];
   const isMonday = day ? hours[dayIndex(day)].byAppointment : false;
 
   return (

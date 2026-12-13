@@ -1,38 +1,32 @@
 import { Hero, Photo } from "@/components/SiteChrome";
 import ContactForm from "@/components/ContactForm";
 import HoursTable from "@/components/HoursTable";
-import { salon } from "@/lib/content";
+import { getSiteData } from "@/lib/site";
+import { tx } from "@/lib/texts";
 import type { Locale } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
 
 const T = {
   eyebrow: { nl: "Contact", en: "Contact" },
   title: { nl: "Contact & route", en: "Contact & directions" },
-  text: {
-    nl: "Vragen, advies of een speciaal verzoek? Bel, app of stuur ons een bericht. We helpen je graag.",
-    en: "Questions, advice or a special request? Call, WhatsApp or send us a message. We’re happy to help.",
-  },
   call: { nl: "Bellen", en: "Call" },
   email: { nl: "E-mail", en: "Email" },
   map: { nl: "Kaart (Google Maps)", en: "Map (Google Maps)" },
-  getHere: {
-    nl: "[Zo kom je er: dichtstbijzijnde bushalte, parkeren, fietsenstalling. Mariam vult aan.]",
-    en: "[Getting here: nearest bus stop, parking options, bike parking. Mariam to fill in.]",
-  },
   route: { nl: "Plan je route →", en: "Get directions →" },
 };
 
-export default function ContactPage({ locale }: { locale: Locale }) {
+export default async function ContactPage({ locale }: { locale: Locale }) {
   const l = locale;
+  const { salon, texts } = await getSiteData();
   const items = [
     { label: T.call[l], value: salon.phone, href: salon.phoneHref },
-    { label: "WhatsApp", value: salon.phone, href: salon.whatsappHref },
+    { label: "WhatsApp", value: salon.whatsapp, href: salon.whatsappHref },
     { label: T.email[l], value: salon.email, href: `mailto:${salon.email}` },
-    { label: "Instagram", value: "@[instagram]", href: salon.instagram },
+    { label: "Instagram", value: salon.instagramHandle, href: salon.instagram },
   ];
   return (
     <>
-      <Hero eyebrow={T.eyebrow[l]} title={T.title[l]} text={T.text[l]} />
+      <Hero eyebrow={T.eyebrow[l]} title={T.title[l]} text={tx(texts, "contact.intro", l)} />
       <section className="container" style={{ paddingTop: 56, paddingBottom: 40 }}>
         <div className="grid" style={{ ["--min" as string]: "230px", gap: 16 }}>
           {items.map((i) => (
@@ -48,7 +42,7 @@ export default function ContactPage({ locale }: { locale: Locale }) {
           <a href={salon.mapsHref} target="_blank" rel="noreferrer"><Photo label={T.map[l]} ratio="16 / 10" /></a>
           <div className="card pad">
             <h2 className="h3" style={{ marginBottom: 8 }}>{salon.street}, {salon.postcode} {salon.city}</h2>
-            <p className="muted" style={{ marginBottom: 16 }}>{T.getHere[l]}</p>
+            <p className="muted" style={{ marginBottom: 16 }}>{tx(texts, "contact.directions", l)}</p>
             <a href={salon.mapsHref} target="_blank" rel="noreferrer" className="link">{T.route[l]}</a>
           </div>
         </div>

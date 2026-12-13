@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductDetail from "@/components/ProductDetail";
+import { getSiteData } from "@/lib/site";
 import { formatPrice, productCategories, products } from "@/lib/content";
 import { href, type Locale } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
@@ -16,7 +17,8 @@ const T = {
   photo: { nl: "Productfoto", en: "Product photo" },
 };
 
-export default function ProductPage({ locale, slug }: { locale: Locale; slug: string }) {
+export default async function ProductPage({ locale, slug }: { locale: Locale; slug: string }) {
+  const { salon } = await getSiteData();
   const l = locale;
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
@@ -29,7 +31,7 @@ export default function ProductPage({ locale, slug }: { locale: Locale; slug: st
         <p className="small" style={{ marginBottom: 28 }}>
           <Link href={href(l, "products")}>{T.products[l]}</Link> / {category.name[l]} / <strong style={{ color: "var(--ink)" }}>{product.name[l]}</strong>
         </p>
-        <ProductDetail locale={l} product={product} categoryName={category.name[l]} />
+        <ProductDetail locale={l} product={product} categoryName={category.name[l]} whatsappHref={salon.whatsappHref} />
       </section>
 
       <section className="band-white">

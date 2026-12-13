@@ -23,7 +23,7 @@ Handoff from the planning and design chat (13 Dec 2026). Put this file in the ro
 | Brand | Keep her logo and colours: ochre `#E1AB47`, ink `#1C1712`, cream `#FBF5EA`, copper `#8A4F2A`. Fonts: Playfair Display (headings), DM Sans (body) |
 | Bookings | **Booking requests**, not instant booking. The customer picks a service and a preferred time; Mariam accepts, suggests another time, or declines. Our own system, no Salonized/Treatwell/Fresha (to avoid monthly fees) |
 | Reminders | **Email only** (confirmation + reminder the day before). No SMS/WhatsApp messages |
-| Shop | Products with category filters (Hair extensions, Shampoo & conditioner, Styling, Treatments, Accessories). **Reserve online, pick up and pay in the salon.** No online payments yet |
+| Shop | Products with category filters (Hair extensions, Shampoo & conditioner, Styling, Treatments, Accessories). Customers choose: **reserve and pay in the salon, or pay online with Mollie** (decided 13 Dec 2026, replaces "no online payments yet") |
 | Product options | Hair extensions have options: length, colour (1, 1B, 2, 4, 27, 30, 613), texture. Stock can be per option |
 | WhatsApp | Only `wa.me` click-to-chat links (free). No WhatsApp Business API |
 | Admin | **Phone-first.** Mariam has no computer in the salon and manages everything from her phone. Desktop layout is secondary |
@@ -51,6 +51,15 @@ Page paths: `/nl` `/en` · `prijzen|prices` · `diensten|services` · `diensten/
 `producten|products` · `producten/[slug]|products/[slug]` · `over-ons|about` · `contact` · `afspraak|booking` · `privacy`.
 `/` redirects to `/nl`.
 
+## Step 1 – admin (built, branch `step-1-admin`)
+
+- Public pages read from Supabase through `lib/site.ts`, falling back to `lib/content.ts` when the database isn't available.
+- Pages stay static; admin saves call `refreshWebsite()` (`lib/revalidate.ts`), plus `revalidate = 3600` as a safety net.
+- Editable text blocks and their defaults: `lib/texts.ts`. Photo places: `lib/photo-slots.ts`.
+- Schema: `supabase/migrations/0001_initial.sql`; seed generated from `lib/content.ts` by `scripts/generate-seed.ts`.
+- Admin lives in `app/admin/` with its own root layout and `admin.css`. `proxy.ts` only runs on `/admin`.
+- Still on demo data: products (step 3), booking services list (step 2), privacy text (step 4).
+
 ## Next steps
 
 ### 1. Admin: login and editing content
@@ -74,11 +83,11 @@ Page paths: `/nl` `/en` · `prijzen|prices` · `diensten|services` · `diensten/
 
 ### 3. Shop: reservations and stock
 - Products: NL+EN name and description, category, brand, price, photos, visible on site, options (length/colour/texture) with stock per variant.
-- Public: shop grid with filters, product page with options, **Reserve for pickup** form (name, phone, email, quantity). No payment.
+- Public: shop grid with filters, product page with options, **Reserve for pickup** form (name, phone, email, quantity), with a choice to pay in the salon or online (Mollie).
 - Reservations hold stock (shown stock = stock − open reservations). Statuses: `new` → `contacted` → `ready_for_pickup` → `picked_up` | `cancelled`.
 - Admin (phone): product list with quick −/+ stock buttons, low-stock / sold-out labels, open-reservations banner, add/edit product, reservations list.
 - Emails: reservation received (customer + Mariam).
-- Later (not now): online payment via Mollie (iDEAL), basket, delivery, terms and returns policy.
+- Online payment via Mollie (iDEAL, cards) as an alternative to paying in the salon. Stock is held while a payment is pending and released if it fails or expires. Later: basket, delivery, terms and returns policy.
 
 ### 4. Go live
 - Move allnationskapsalon.com to Vercel (DNS). Gmail is not affected.

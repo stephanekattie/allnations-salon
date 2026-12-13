@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { hours } from "@/lib/content";
+import type { Day } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
 
 /** Shows today's opening hours, using the salon's time zone. */
-export default function TodayHours({ locale }: { locale: Locale }) {
+export default function TodayHours({ locale, hours }: { locale: Locale; hours: Day[] }) {
   const [text, setText] = useState<string | null>(null);
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function TodayHours({ locale }: { locale: Locale }) {
     if (day.closed) setText(ui.closedToday[locale]);
     else if (day.byAppointment) setText(`${ui.today[locale]}: ${ui.byAppointment[locale].toLowerCase()}`);
     else if (day.hours) setText(`${ui.today[locale]}: ${day.hours[locale]}`);
-  }, [locale]);
+  }, [locale, hours]);
 
   return <span className="hide-sm">{text ?? " "}</span>;
 }

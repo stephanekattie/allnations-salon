@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { colourSwatches, formatPrice, salon, type Product } from "@/lib/content";
+import { colourSwatches, formatPrice, type Product } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
 
@@ -36,7 +36,7 @@ const T = {
   },
 };
 
-export default function ProductDetail({ locale, product, categoryName }: { locale: Locale; product: Product; categoryName: string }) {
+export default function ProductDetail({ locale, product, categoryName, whatsappHref }: { locale: Locale; product: Product; categoryName: string; whatsappHref: string }) {
   const l = locale;
   const o = product.options;
   const [length, setLength] = useState(o?.length[2] ?? "");
@@ -119,7 +119,7 @@ export default function ProductDetail({ locale, product, categoryName }: { local
             {sent ? <div className="notice" role="status">{T.demoSent[l]}</div> : <p className="small">{T.note[l]}</p>}
           </form>
         )}
-        <a href={salon.whatsappHref} className="link" style={{ alignSelf: "flex-start" }}>{T.ask[l]}</a>
+        <a href={whatsappHref} className="link" style={{ alignSelf: "flex-start" }}>{T.ask[l]}</a>
       </div>
     </div>
   );

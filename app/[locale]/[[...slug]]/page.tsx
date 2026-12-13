@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/SiteChrome";
 import { products } from "@/lib/content";
+import { getSiteData } from "@/lib/site";
 import { href, isLocale, locales, resolve, routes, type Locale, type PageKey } from "@/lib/i18n";
 import HomePage from "@/components/pages/HomePage";
 import PricesPage from "@/components/pages/PricesPage";
@@ -17,6 +18,9 @@ import PrivacyPage from "@/components/pages/PrivacyPage";
 type Params = { locale: string; slug?: string[] };
 
 export const dynamicParams = false;
+// Pages are built ahead of time and rebuilt straight away when Mariam saves something in the admin.
+// As a safety net they also refresh every hour.
+export const revalidate = 3600;
 
 export function generateStaticParams(): Params[] {
   const out: Params[] = [];
@@ -86,7 +90,11 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     case "products": body = <ProductsPage locale={locale} />; break;
     case "product": body = <ProductPage locale={locale} slug={productSlug!} />; break;
     case "contact": body = <ContactPage locale={locale} />; break;
-    case "booking": body = <BookingPage locale={locale} />; break;
+    case "booking": {
+      const { hours, salon } = await getSiteData();
+      body = <BookingPage locale={locale} hours={hours} salon={salon} />;
+      break;
+    }
     case "privacy": body = <PrivacyPage locale={locale} />; break;
   }
 

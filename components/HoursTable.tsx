@@ -1,8 +1,9 @@
-import { hours } from "@/lib/content";
+import { getSiteData } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
 import { ui } from "@/lib/ui";
 
-export default function HoursTable({ locale }: { locale: Locale }) {
+export default async function HoursTable({ locale }: { locale: Locale }) {
+  const { hours } = await getSiteData();
   return (
     <table className="hours">
       <tbody>
